@@ -1,31 +1,38 @@
 package ru.skypro.homework.mapper;
 
-import org.modelmapper.ModelMapper;
-import org.springframework.stereotype.Service;
-import ru.skypro.homework.dto.CommentDTO;
-import ru.skypro.homework.dto.CreateOrUpdateAdDTO;
-import ru.skypro.homework.dto.CreateOrUpdateCommentDTO;
-import ru.skypro.homework.model.Ad;
-import ru.skypro.homework.model.Comment;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import ru.skypro.homework.dto.Comment;
+import ru.skypro.homework.dto.CreateOrUpdateComment;
+import ru.skypro.homework.entity.CommentEntity;
 
-@Service
-public class CommentMapper {
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
-    private final ModelMapper mapper;
 
-    public CommentMapper(ModelMapper mapper) {
-        this.mapper = mapper;
+@Mapper(componentModel = "spring")
+public interface CommentMapper {
+
+    //Как клиент создаёт объект? → DTO → Entity - CreateOrUpdateComment
+
+    CommentEntity toComment(CreateOrUpdateComment dto);
+
+
+    //Как клиент получает объект? → Entity → DTO - CommentEntity , Comments
+
+    @Mapping(target = "pk", source = "id")
+    @Mapping(target = "author", source = "author.id")
+    @Mapping(target = "authorFirstName", source = "author.firstName")
+    @Mapping(target = "authorImage", expression = "java(entity.getAuthor().getImage() != null ? \"/images/\" + entity.getAuthor().getImage() : null)")
+    Comment toCommentDto(CommentEntity entity);
+
+    //Как клиент обновляет объект? → DTO → Entity (существующий) CreateOrUpdateComment
+
+    void toUpdateCommentFromDto(@MappingTarget CommentEntity entity, CreateOrUpdateComment dto);
+
+    default Long map(LocalDateTime dateTime) {
+        return dateTime == null ? null : dateTime.toInstant(ZoneOffset.UTC).toEpochMilli();
     }
 
-    public CommentDTO toDTO(Comment comment) {
-        return mapper.map(comment, CommentDTO.class);
-    }
-
-    public Comment toEntity(CreateOrUpdateCommentDTO dto) {
-        return mapper.map(dto, Comment.class);
-    }
-
-    public void updateEntityFromDTO(CreateOrUpdateCommentDTO dto, Comment existingComment) {
-        mapper.map(dto, existingComment);
-    }
 }

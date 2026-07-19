@@ -1,7 +1,14 @@
 package ru.skypro.homework.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import ru.skypro.homework.model.Comment;
+import org.springframework.stereotype.Repository;
+import ru.skypro.homework.entity.CommentEntity;
 
-public interface CommentRepository extends JpaRepository<Comment,Integer> {
+import java.util.List;
+
+
+@Repository
+public interface CommentRepository extends JpaRepository<CommentEntity, Long> {
+
+    List<CommentEntity> findByAdId(Long adId);
 }

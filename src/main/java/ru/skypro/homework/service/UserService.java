@@ -1,47 +1,27 @@
 package ru.skypro.homework.service;
 
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.transaction.Transactional;
 
+import org.springframework.core.io.Resource;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import ru.skypro.homework.dto.RegisterDTO;
-import ru.skypro.homework.dto.UserDTO;
-import ru.skypro.homework.mapper.UsersMapper;
-import ru.skypro.homework.model.Users;
-import ru.skypro.homework.repository.UsersRepository;
+import org.springframework.web.multipart.MultipartFile;
+import ru.skypro.homework.dto.NewPassword;
+import ru.skypro.homework.dto.Register;
+import ru.skypro.homework.dto.UpdateUser;
+import ru.skypro.homework.dto.User;
 
-@Service
-@Transactional
-public class UserService {
+public interface UserService {
+    void register(Register register);
 
-    private final UsersRepository usersRepository;
-    private final UsersMapper usersMapper;
-    private final PasswordEncoder passwordEncoder;
+    boolean userExists(String email);
 
-    public UserService(UsersRepository usersRepository, UsersMapper usersMapper, PasswordEncoder passwordEncoder) {
-        this.usersRepository = usersRepository;
-        this.usersMapper = usersMapper;
-        this.passwordEncoder = passwordEncoder;
-    }
+    void changePassword(Authentication authentication, NewPassword newPassword);
 
-    public UserDTO registerUser(RegisterDTO registerDTO) throws EntityAlreadyExistsException {
-        if (usersRepository.existsByUsername(registerDTO.getUsername())) {
-            throw new EntityAlreadyExistsException("Username already exists");
-        }
+    User getUser(Authentication authentication);
 
-        Users user = usersMapper.toEntity(registerDTO);
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+    void updateUser(Authentication authentication, UpdateUser updateUser);
 
-        Users savedUser = usersRepository.save(user);
-        return usersMapper.toDTO(savedUser);
-    }
+    void updateUserImage(Authentication authentication, MultipartFile image) ;
 
-    public UserDTO getCurrentUser(Authentication authentication) {
-        String username = authentication.getName();
-        Users user = usersRepository.findByUsername(username)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
-        return usersMapper.toDTO(user);
-    }
+    Resource updateUserImageAndReturn(Authentication authentication, MultipartFile image);
+
 }

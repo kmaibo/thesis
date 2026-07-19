@@ -1,8 +1,15 @@
 package ru.skypro.homework.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import ru.skypro.homework.model.Ad;
+import org.springframework.stereotype.Repository;
+import ru.skypro.homework.entity.AdEntity;
 
-public interface AdRepository extends JpaRepository<Ad,Integer> {
-    Integer id(Integer id);
+import java.util.List;
+
+
+@Repository
+public interface AdRepository extends JpaRepository<AdEntity, Long> {
+
+    List<AdEntity> findByAuthorId(Long authorId);
+
 }
